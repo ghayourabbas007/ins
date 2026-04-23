@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduCore — Institute Management System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary:       #1a56db;
+    --primary-dark:  #1345b7;
+    --primary-light: #ebf0ff;
+    --accent:        #f97316;
+    --success:       #059669;
+    --warning:       #d97706;
+    --danger:        #dc2626;
+    --sidebar-bg:    #0f172a;
+    --sidebar-text:  #94a3b8;
+    --sidebar-hover: #1e293b;
+    --sidebar-active:#1a56db;
+    --sidebar-width: 260px;
+    --topbar-h:      60px;
+    --body-bg:       #f1f5f9;
+    --card-bg:       #ffffff;
+    --text-main:     #0f172a;
+    --text-muted:    #64748b;
+    --border:        #e2e8f0;
+    --radius:        12px;
+    --shadow:        0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.04);
+    --shadow-md:     0 4px 24px rgba(0,0,0,.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--body-bg);
+    color: var(--text-main);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────────── */
+  #sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    display: flex; flex-direction: column;
+    z-index: 1000;
+    transition: transform .3s ease;
+  }
+  .sidebar-brand {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sidebar-brand .logo-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #fff; font-size: 15px; letter-spacing: -1px;
+    flex-shrink: 0;
+  }
+  .sidebar-brand .brand-name {
+    font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -.3px;
+  }
+  .sidebar-brand .brand-sub {
+    font-size: 10px; color: var(--sidebar-text); letter-spacing: .5px; text-transform: uppercase;
+  }
+
+  .sidebar-section-label {
+    padding: 18px 20px 6px;
+    font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; color: #475569;
+  }
+
+  .nav-link-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 20px; margin: 1px 8px;
+    border-radius: 8px; cursor: pointer;
+    color: var(--sidebar-text);
+    font-size: 13.5px; font-weight: 500;
+    transition: background .15s, color .15s;
+    text-decoration: none;
+    user-select: none;
+  }
+  .nav-link-item i { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+  .nav-link-item:hover { background: var(--sidebar-hover); color: #e2e8f0; }
+  .nav-link-item.active { background: rgba(26,86,219,.25); color: #fff; }
+  .nav-link-item .badge-count {
+    margin-left: auto;
+    background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 20px;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,.06);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sidebar-footer .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .sidebar-footer .user-name { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+  .sidebar-footer .user-role { font-size: 11px; color: var(--sidebar-text); }
+
+  /* ── TOPBAR ──────────────────────────────────── */
+  #topbar {
+    position: fixed; top: 0; left: var(--sidebar-width); right: 0;
+    height: var(--topbar-h);
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 24px;
+    z-index: 900;
+  }
+  #page-title {
+    font-size: 16px; font-weight: 700; color: var(--text-main);
+    margin-right: auto;
+  }
+  #page-breadcrumb {
+    font-size: 12px; color: var(--text-muted); margin-right: auto; margin-top: 2px;
+  }
+  .topbar-title-wrap { margin-right: auto; }
+
+  .topbar-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card-bg); color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background .15s;
+    font-size: 16px; position: relative;
+  }
+  .topbar-btn:hover { background: var(--body-bg); color: var(--text-main); }
+  .topbar-btn .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); border: 1.5px solid #fff;
+  }
+
+  /* ── MAIN CONTENT ────────────────────────────── */
+  #main-content {
+    margin-left: var(--sidebar-width);
+    margin-top: var(--topbar-h);
+    padding: 24px;
+    min-height: calc(100vh - var(--topbar-h));
+  }
+
+  /* ── CARDS ───────────────────────────────────── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .card-header-custom {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-header-custom .card-title {
+    font-size: 15px; font-weight: 700; color: var(--text-main); margin: 0;
+  }
+  .card-body-custom { padding: 20px; }
+
+  /* ── STAT CARDS ──────────────────────────────── */
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex; align-items: flex-start; gap: 14px;
+    box-shadow: var(--shadow);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .stat-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .stat-icon.blue   { background: #dbeafe; color: #1d4ed8; }
+  .stat-icon.green  { background: #d1fae5; color: #059669; }
+  .stat-icon.orange { background: #ffedd5; color: #ea580c; }
+  .stat-icon.purple { background: #ede9fe; color: #7c3aed; }
+  .stat-icon.red    { background: #fee2e2; color: #dc2626; }
+  .stat-icon.teal   { background: #ccfbf1; color: #0f766e; }
+
+  .stat-value { font-size: 26px; font-weight: 800; color: var(--text-main); line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+  .stat-change { font-size: 11px; margin-top: 6px; font-weight: 600; }
+  .stat-change.up   { color: var(--success); }
+  .stat-change.down { color: var(--danger); }
+
+  /* ── TABLE ───────────────────────────────────── */
+  .table-custom { width: 100%; border-collapse: collapse; }
+  .table-custom thead th {
+    background: #f8fafc; padding: 10px 14px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .6px; color: var(--text-muted);
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .table-custom tbody tr { border-bottom: 1px solid #f1f5f9; transition: background .1s; }
+  .table-custom tbody tr:hover { background: #f8fafc; }
+  .table-custom tbody td { padding: 11px 14px; font-size: 13.5px; vertical-align: middle; }
+  .table-custom tbody tr:last-child { border-bottom: none; }
+
+  /* ── BADGES ──────────────────────────────────── */
+  .badge-custom {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-custom.pending   { background: #fef3c7; color: #92400e; }
+  .badge-custom.review    { background: #dbeafe; color: #1e40af; }
+  .badge-custom.interview { background: #ede9fe; color: #5b21b6; }
+  .badge-custom.admitted  { background: #d1fae5; color: #065f46; }
+  .badge-custom.rejected  { background: #fee2e2; color: #991b1b; }
+  .badge-custom.active    { background: #d1fae5; color: #065f46; }
+  .badge-custom.inactive  { background: #f1f5f9; color: #64748b; }
+  .badge-custom.paid      { background: #d1fae5; color: #065f46; }
+  .badge-custom.unpaid    { background: #fee2e2; color: #991b1b; }
+  .badge-custom.partial   { background: #ffedd5; color: #9a3412; }
+  .badge-custom.overdue   { background: #fee2e2; color: #7f1d1d; }
+
+  /* ── BUTTONS ─────────────────────────────────── */
+  .btn-primary-custom {
+    background: var(--primary); color: #fff;
+    border: none; border-radius: 8px;
+    padding: 8px 16px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: background .15s;
+  }
+  .btn-primary-custom:hover { background: var(--primary-dark); }
+  .btn-outline-custom {
+    background: transparent; color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 14px; font-size: 13px; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: background .15s, color .15s;
+  }
+  .btn-outline-custom:hover { background: var(--body-bg); color: var(--text-main); }
+  .btn-icon {
+    width: 30px; height: 30px; border-radius: 6px; border: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px; transition: background .15s;
+  }
+  .btn-icon.edit   { background: #dbeafe; color: #1d4ed8; }
+  .btn-icon.delete { background: #fee2e2; color: #dc2626; }
+  .btn-icon.view   { background: #f0fdf4; color: #059669; }
+  .btn-icon:hover  { filter: brightness(.92); }
+
+  /* ── FORM CONTROLS ───────────────────────────── */
+  .form-control-custom, .form-select-custom {
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; font-size: 13px;
+    font-family: inherit; color: var(--text-main);
+    background: var(--card-bg); width: 100%;
+    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+  }
+  .form-control-custom:focus, .form-select-custom:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(26,86,219,.12);
+  }
+  .form-label-custom {
+    font-size: 12px; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: .5px;
+    display: block; margin-bottom: 6px;
+  }
+
+  /* ── SEARCH BAR ──────────────────────────────── */
+  .search-wrap { position: relative; }
+  .search-wrap i {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); font-size: 14px; pointer-events: none;
+  }
+  .search-wrap input { padding-left: 32px; }
+
+  /* ── PAGINATION ──────────────────────────────── */
+  .pagination-custom {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .page-btn {
+    width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--card-bg); color: var(--text-muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 13px; font-weight: 500;
+    transition: background .15s;
+  }
+  .page-btn:hover { background: var(--body-bg); color: var(--text-main); }
+  .page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .page-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* ── MODAL ───────────────────────────────────── */
+  .modal-content { border-radius: var(--radius); border: none; box-shadow: var(--shadow-md); }
+  .modal-header { border-bottom: 1px solid var(--border); padding: 16px 20px; }
+  .modal-header .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-footer { border-top: 1px solid var(--border); padding: 12px 20px; }
+  .modal-body { padding: 20px; }
+
+  /* ── DASHBOARD HOME ──────────────────────────── */
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid #f1f5f9;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-icon {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 13px;
+  }
+  .activity-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── PAGE SECTIONS ───────────────────────────── */
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  /* ── MISC ────────────────────────────────────── */
+  .divider { height: 1px; background: rgba(255,255,255,.06); margin: 8px 0; }
+  .empty-state {
+    text-align: center; padding: 48px 24px;
+    color: var(--text-muted);
+  }
+  .empty-state i { font-size: 40px; opacity: .3; display: block; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* Filter pill row */
+  .filter-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--card-bg);
+    cursor: pointer; transition: all .15s;
+  }
+  .filter-pill:hover, .filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main-content, #topbar { margin-left: 0; left: 0; }
+  }
+
+  /* Scroll */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<nav id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-mark">EC</div>
+    <div>
+      <div class="brand-name">EduCore</div>
+      <div class="brand-sub">Institute Management</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section-label">Main</div>
+  <a class="nav-link-item active" onclick="showPage('dashboard')" href="#">
+    <i class="bi bi-grid-1x2"></i> Dashboard
+  </a>
+
+  <div class="sidebar-section-label">Admissions</div>
+  <a class="nav-link-item" onclick="showPage('inquiries')" href="#">
+    <i class="bi bi-chat-dots"></i> Inquiries
+    <span class="badge-count" id="badge-inquiries">0</span>
+  </a>
+  <a class="nav-link-item" onclick="showPage('applications')" href="#">
+    <i class="bi bi-file-earmark-person"></i> Applications
+    <span class="badge-count" id="badge-applications">0</span>
+  </a>
+  <a class="nav-link-item" onclick="showPage('interviews')" href="#">
+    <i class="bi bi-camera-video"></i> Interviews
+  </a>
+  <a class="nav-link-item" onclick="showPage('students')" href="#">
+    <i class="bi bi-mortarboard"></i> Students
+  </a>
+
+  <div class="divider"></div>
+  <div class="sidebar-section-label">Finance</div>
+  <a class="nav-link-item" onclick="showPage('fee-structure')" href="#">
+    <i class="bi bi-layers"></i> Fee Structure
+  </a>
+  <a class="nav-link-item" onclick="showPage('challans')" href="#">
+    <i class="bi bi-receipt"></i> Challans
+  </a>
+  <a class="nav-link-item" onclick="showPage('payments')" href="#">
+    <i class="bi bi-cash-stack"></i> Payments
+  </a>
+  <a class="nav-link-item" onclick="showPage('concessions')" href="#">
+    <i class="bi bi-percent"></i> Concessions
+  </a>
+
+  <div class="divider"></div>
+  <div class="sidebar-section-label">Accounts</div>
+  <a class="nav-link-item" onclick="showPage('chart-of-accounts')" href="#">
+    <i class="bi bi-diagram-3"></i> Chart of Accounts
+  </a>
+  <a class="nav-link-item" onclick="showPage('expense-categories')" href="#">
+    <i class="bi bi-tags"></i> Expense Categories
+  </a>
+  <a class="nav-link-item" onclick="showPage('vouchers')" href="#">
+    <i class="bi bi-journal-text"></i> Expense Vouchers
+  </a>
+  <a class="nav-link-item" onclick="showPage('income')" href="#">
+    <i class="bi bi-graph-up-arrow"></i> Income Records
+  </a>
+  <a class="nav-link-item" onclick="showPage('reports')" href="#">
+    <i class="bi bi-bar-chart-line"></i> Reports
+  </a>
+
+  <div class="divider"></div>
+  <div class="sidebar-section-label">Settings</div>
+  <a class="nav-link-item" onclick="showPage('programs')" href="#">
+    <i class="bi bi-book"></i> Programs
+  </a>
+  <a class="nav-link-item" onclick="showPage('sessions')" href="#">
+    <i class="bi bi-calendar3"></i> Sessions
+  </a>
+  <a class="nav-link-item" onclick="showPage('settings')" href="#">
+    <i class="bi bi-gear"></i> Settings
+  </a>
+
+  <div class="sidebar-footer">
+    <div class="avatar">AD</div>
+    <div>
+      <div class="user-name">Admin User</div>
+      <div class="user-role">Administrator</div>
+    </div>
+    <i class="bi bi-box-arrow-right ms-auto" style="color:#475569;cursor:pointer;font-size:16px"></i>
+  </div>
+</nav>
+
+<!-- ══════════════════ TOPBAR ══════════════════ -->
+<header id="topbar">
+  <div class="topbar-title-wrap">
+    <div id="page-title">Dashboard</div>
+    <div id="page-breadcrumb" style="font-size:11px;color:var(--text-muted)">EduCore / Dashboard</div>
+  </div>
+  <div class="topbar-btn" title="Notifications">
+    <i class="bi bi-bell"></i>
+    <span class="notif-dot"></span>
+  </div>
+  <div class="topbar-btn" title="Help">
+    <i class="bi bi-question-circle"></i>
+  </div>
+  <div style="width:1px;height:24px;background:var(--border)"></div>
+  <div style="display:flex;align-items:center;gap:8px;cursor:pointer">
+    <div style="width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px">AD</div>
+    <span style="font-size:13px;font-weight:600">Admin</span>
+    <i class="bi bi-chevron-down" style="font-size:11px;color:var(--text-muted)"></i>
+  </div>
+</header>
+
+<!-- ══════════════════ MAIN CONTENT ══════════════════ -->
+<main id="main-content">
+
+  <!-- ─── DASHBOARD HOME ──────────────────── -->
+  <section id="page-dashboard" class="page-section active">
+    <div class="row g-3 mb-4" id="dash-stats">
+      <!-- filled by JS -->
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header-custom">
+            <i class="bi bi-file-earmark-person" style="color:var(--primary);font-size:17px"></i>
+            <span class="card-title">Recent Applications</span>
+            <button class="btn-primary-custom ms-auto" style="font-size:12px;padding:6px 12px" onclick="showPage('applications')">
+              View All <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+          <div style="overflow:auto">
+            <table class="table-custom">
+              <thead>
+                <tr>
+                  <th>Applicant</th><th>Program</th><th>Session</th><th>Status</th><th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-applications">
+                <tr><td colspan="5"><div class="empty-state"><i class="bi bi-inbox"></i><p>No applications yet</p></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card h-100">
+          <div class="card-header-custom">
+            <i class="bi bi-activity" style="color:var(--accent);font-size:17px"></i>
+            <span class="card-title">Recent Activity</span>
+          </div>
+          <div class="card-body-custom" id="dash-activity">
+            <div class="empty-state"><i class="bi bi-clock-history"></i><p>No activity yet</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="row g-3 mt-1">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header-custom">
+            <i class="bi bi-lightning-charge" style="color:var(--warning);font-size:17px"></i>
+            <span class="card-title">Quick Actions</span>
+          </div>
+          <div class="card-body-custom">
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-primary-custom" onclick="showPage('applications');setTimeout(()=>document.getElementById('btn-new-application')?.click(),200)">
+                <i class="bi bi-plus-circle"></i> New Application
+              </button>
+              <button class="btn-outline-custom" onclick="showPage('challans')">
+                <i class="bi bi-receipt"></i> Generate Challan
+              </button>
+              <button class="btn-outline-custom" onclick="showPage('vouchers')">
+                <i class="bi bi-journal-plus"></i> Add Expense
+              </button>
+              <button class="btn-outline-custom" onclick="showPage('students')">
+                <i class="bi bi-mortarboard"></i> View Students
+              </button>
+              <button class="btn-outline-custom" onclick="showPage('reports')">
+                <i class="bi bi-bar-chart-line"></i> Reports
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── APPLICATIONS MODULE ──────────────── -->
+  <section id="page-applications" class="page-section">
+    <div id="applications-root"></div>
+  </section>
+
+  <!-- ─── INQUIRIES MODULE ─────────────────── -->
+  <section id="page-inquiries" class="page-section">
+    <div id="inquiries-root"></div>
+  </section>
+
+  <!-- ─── INTERVIEWS MODULE ────────────────── -->
+  <section id="page-interviews" class="page-section">
+    <div id="interviews-root"></div>
+  </section>
+
+  <!-- ─── STUDENTS MODULE ──────────────────── -->
+  <section id="page-students" class="page-section">
+    <div id="students-root"></div>
+  </section>
+
+  <!-- ─── FEE STRUCTURE ────────────────────── -->
+  <section id="page-fee-structure" class="page-section">
+    <div id="fee-structure-root"></div>
+  </section>
+
+  <!-- ─── CHALLANS ─────────────────────────── -->
+  <section id="page-challans" class="page-section">
+    <div id="challans-root"></div>
+  </section>
+
+  <!-- ─── PAYMENTS ─────────────────────────── -->
+  <section id="page-payments" class="page-section">
+    <div id="payments-root"></div>
+  </section>
+
+  <!-- ─── CONCESSIONS ──────────────────────── -->
+  <section id="page-concessions" class="page-section">
+    <div id="concessions-root"></div>
+  </section>
+
+  <!-- ─── CHART OF ACCOUNTS ────────────────── -->
+  <section id="page-chart-of-accounts" class="page-section">
+    <div id="chart-of-accounts-root"></div>
+  </section>
+
+  <!-- ─── EXPENSE CATEGORIES ───────────────── -->
+  <section id="page-expense-categories" class="page-section">
+    <div id="expense-categories-root"></div>
+  </section>
+
+  <!-- ─── EXPENSE VOUCHERS ─────────────────── -->
+  <section id="page-vouchers" class="page-section">
+    <div id="vouchers-root"></div>
+  </section>
+
+  <!-- ─── INCOME RECORDS ───────────────────── -->
+  <section id="page-income" class="page-section">
+    <div id="income-root"></div>
+  </section>
+
+  <!-- ─── REPORTS ──────────────────────────── -->
+  <section id="page-reports" class="page-section">
+    <div id="reports-root"></div>
+  </section>
+
+  <!-- ─── PROGRAMS ─────────────────────────── -->
+  <section id="page-programs" class="page-section">
+    <div id="programs-root"></div>
+  </section>
+
+  <!-- ─── SESSIONS ─────────────────────────── -->
+  <section id="page-sessions" class="page-section">
+    <div id="sessions-root"></div>
+  </section>
+
+  <!-- ─── SETTINGS ─────────────────────────── -->
+  <section id="page-settings" class="page-section">
+    <div id="settings-root"></div>
+  </section>
+
+  <!-- COMING SOON placeholder -->
+  <section id="page-coming-soon" class="page-section">
+    <div class="card">
+      <div class="card-body-custom text-center py-5">
+        <i class="bi bi-tools" style="font-size:48px;color:var(--text-muted);opacity:.4;display:block;margin-bottom:16px"></i>
+        <h5 style="font-weight:700;color:var(--text-muted)">Module Coming Soon</h5>
+        <p style="color:var(--text-muted);font-size:13px;margin-top:6px">This module will be available in the next update.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════════ BOOTSTRAP MODAL (shared) ══════════════════ -->
+<div class="modal fade" id="sharedModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="sharedModalTitle">Modal</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="sharedModalBody"></div>
+      <div class="modal-footer" id="sharedModalFooter">
+        <button type="button" class="btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn-primary-custom" id="sharedModalSave">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMsg" style="font-size:14px">Are you sure you want to delete this record?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-primary-custom" id="confirmModalOk" style="background:var(--danger)">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div style="position:fixed;bottom:20px;right:20px;z-index:9999" id="toast-wrap"></div>
+
+<!-- ══════════════════ SCRIPTS ══════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ── CORE ROUTER ───────────────────────────────────────────────
+const PAGE_TITLES = {
+  dashboard: 'Dashboard',
+  applications: 'Applications',
+  inquiries: 'Inquiries / Follow-ups',
+  interviews: 'Interview Schedules',
+  students: 'Students',
+  'fee-structure': 'Fee Structure',
+  challans: 'Challans',
+  payments: 'Payments',
+  concessions: 'Concessions',
+  'chart-of-accounts': 'Chart of Accounts',
+  'expense-categories': 'Expense Categories',
+  vouchers: 'Expense Vouchers',
+  income: 'Income Records',
+  reports: 'Reports',
+  programs: 'Programs',
+  sessions: 'Academic Sessions',
+  settings: 'Settings',
+};
+
+const LOADED_MODULES = new Set();
+
+function showPage(page) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-link-item').forEach(a => a.classList.remove('active'));
+
+  const section = document.getElementById('page-' + page) || document.getElementById('page-coming-soon');
+  if (section) section.classList.add('active');
+
+  document.querySelectorAll('.nav-link-item').forEach(a => {
+    if (a.getAttribute('onclick')?.includes(`'${page}'`)) a.classList.add('active');
+  });
+
+  const title = PAGE_TITLES[page] || page;
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('page-breadcrumb').textContent = `EduCore / ${title}`;
+
+  // Lazy init modules
+  if (!LOADED_MODULES.has(page)) {
+    LOADED_MODULES.add(page);
+    if (page === 'dashboard') renderDashboard();
+    else if (typeof window[`init_${page.replace(/-/g,'_')}`] === 'function') {
+      window[`init_${page.replace(/-/g,'_')}`]();
+    }
+  }
+}
+
+// ── STORAGE HELPERS ───────────────────────────────────────────
+const DB = {
+  get: (key) => JSON.parse(localStorage.getItem('educore_' + key) || '[]'),
+  set: (key, val) => localStorage.setItem('educore_' + key, JSON.stringify(val)),
+  nextId: (key) => {
+    const items = DB.get(key);
+    return items.length ? Math.max(...items.map(i => i.id)) + 1 : 1;
+  }
+};
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const colors = { success: '#059669', danger: '#dc2626', warning: '#d97706', info: '#1a56db' };
+  const icons  = { success: 'check-circle', danger: 'x-circle', warning: 'exclamation-triangle', info: 'info-circle' };
+  const id = 'toast_' + Date.now();
+  const el = document.createElement('div');
+  el.id = id;
+  el.style.cssText = `background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;
+    display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.12);
+    min-width:240px;font-size:13px;margin-top:8px;
+    animation:slideIn .25s ease;border-left:3px solid ${colors[type]}`;
+  el.innerHTML = `<i class="bi bi-${icons[type]}" style="color:${colors[type]};font-size:16px"></i>
+    <span style="flex:1;color:#0f172a;font-weight:500">${msg}</span>
+    <i class="bi bi-x" onclick="this.parentElement.remove()" style="cursor:pointer;color:#94a3b8;font-size:16px"></i>`;
+  document.getElementById('toast-wrap').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ── CONFIRM DIALOG ────────────────────────────────────────────
+function confirmDelete(msg, cb) {
+  document.getElementById('confirmModalMsg').textContent = msg || 'Delete this record?';
+  const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+  modal.show();
+  const btn = document.getElementById('confirmModalOk');
+  const handler = () => { cb(); modal.hide(); btn.removeEventListener('click', handler); };
+  btn.addEventListener('click', handler);
+}
+
+// ── SHARED MODAL HELPER ────────────────────────────────────────
+function openModal(title, bodyHTML, onSave) {
+  document.getElementById('sharedModalTitle').textContent = title;
+  document.getElementById('sharedModalBody').innerHTML = bodyHTML;
+  const modal = new bootstrap.Modal(document.getElementById('sharedModal'));
+  modal.show();
+  const btn = document.getElementById('sharedModalSave');
+  const newBtn = btn.cloneNode(true);
+  btn.parentNode.replaceChild(newBtn, btn);
+  newBtn.addEventListener('click', () => { if (onSave(modal)) modal.hide(); });
+}
+
+// ── DASHBOARD RENDER ──────────────────────────────────────────
+function renderDashboard() {
+  const apps = DB.get('applications');
+  const students = DB.get('students');
+  const challans = DB.get('challans');
+  const vouchers = DB.get('expense_vouchers');
+
+  const totalFeeCollected = DB.get('payments').reduce((s, p) => s + (parseFloat(p.amount_paid) || 0), 0);
+  const totalExpenses = vouchers.filter(v => v.status === 'paid').reduce((s, v) => s + (parseFloat(v.amount) || 0), 0);
+  const pendingApps = apps.filter(a => a.status === 'Pending').length;
+  const overdueChallans = challans.filter(c => c.status === 'overdue').length;
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="col-sm-6 col-xl-2">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-file-earmark-person"></i></div>
+        <div>
+          <div class="stat-value">${apps.length}</div>
+          <div class="stat-label">Total Applications</div>
+          <div class="stat-change up"><i class="bi bi-arrow-up"></i> ${pendingApps} pending</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-mortarboard"></i></div>
+        <div>
+          <div class="stat-value">${students.length}</div>
+          <div class="stat-label">Enrolled Students</div>
+          <div class="stat-change up"><i class="bi bi-circle-fill" style="font-size:8px"></i> Active</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+      <div class="stat-card">
+        <div class="stat-icon teal"><i class="bi bi-cash-stack"></i></div>
+        <div>
+          <div class="stat-value">₨${(totalFeeCollected/1000).toFixed(0)}k</div>
+          <div class="stat-label">Fee Collected</div>
+          <div class="stat-change up"><i class="bi bi-arrow-up"></i> This month</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="bi bi-receipt"></i></div>
+        <div>
+          <div class="stat-value">${challans.length}</div>
+          <div class="stat-label">Challans Issued</div>
+          <div class="stat-change ${overdueChallans > 0 ? 'down' : 'up'}">
+            <i class="bi bi-exclamation-circle"></i> ${overdueChallans} overdue
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+      <div class="stat-card">
+        <div class="stat-icon purple"><i class="bi bi-journal-text"></i></div>
+        <div>
+          <div class="stat-value">₨${(totalExpenses/1000).toFixed(0)}k</div>
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-change down"><i class="bi bi-arrow-down"></i> Paid vouchers</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="bi bi-graph-up-arrow"></i></div>
+        <div>
+          <div class="stat-value">₨${((totalFeeCollected - totalExpenses)/1000).toFixed(0)}k</div>
+          <div class="stat-label">Net Balance</div>
+          <div class="stat-change ${totalFeeCollected >= totalExpenses ? 'up' : 'down'}">Income - Expenses</div>
+        </div>
+      </div>
+    </div>`;
+
+  // Recent applications table
+  const recent = [...apps].sort((a, b) => b.id - a.id).slice(0, 6);
+  document.getElementById('dash-recent-applications').innerHTML = recent.length
+    ? recent.map(a => `
+      <tr>
+        <td><strong style="font-size:13px">${a.full_name}</strong><br>
+          <span style="font-size:11px;color:var(--text-muted)">${a.cnic || ''}</span></td>
+        <td>${a.program || '—'}</td>
+        <td>${a.session || '—'}</td>
+        <td><span class="badge-custom ${(a.status||'pending').toLowerCase().replace(' ','-')}">${a.status || 'Pending'}</span></td>
+        <td style="color:var(--text-muted);font-size:12px">${a.applied_at ? new Date(a.applied_at).toLocaleDateString() : '—'}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-inbox"></i><p>No applications yet</p></div></td></tr>`;
+
+  // Activity feed
+  const activities = DB.get('activity_log').slice(-8).reverse();
+  document.getElementById('dash-activity').innerHTML = activities.length
+    ? activities.map(a => `
+      <div class="activity-item">
+        <div class="activity-icon" style="background:${a.color||'#dbeafe'};color:${a.textColor||'#1d4ed8'};font-size:13px">
+          <i class="bi bi-${a.icon||'circle'}"></i>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:500">${a.msg}</div>
+          <div class="activity-time">${new Date(a.ts).toLocaleString()}</div>
+        </div>
+      </div>`).join('')
+    : `<div class="empty-state"><i class="bi bi-clock-history"></i><p>No recent activity</p></div>`;
+
+  // Badge counts
+  document.getElementById('badge-applications').textContent = pendingApps || '';
+  document.getElementById('badge-inquiries').textContent = DB.get('followups').filter(f => !f.is_done).length || '';
+}
+
+// ── ACTIVITY LOG ──────────────────────────────────────────────
+function logActivity(msg, icon = 'circle', color = '#dbeafe', textColor = '#1d4ed8') {
+  const log = DB.get('activity_log');
+  log.push({ msg, icon, color, textColor, ts: Date.now() });
+  if (log.length > 50) log.shift();
+  DB.set('activity_log', log);
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  showPage('dashboard');
+});
+</script>
+
+<!-- Module scripts loaded separately -->
+<script src="js/admissions.js"></script>
+<script src="js/finance.js"></script>
+<script src="js/accounts.js"></script>
+<script src="js/settings.js"></script>
+</body>
+</html>
